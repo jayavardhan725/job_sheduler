@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Job Scheduler</h2>
+<input id="task" placeholder="Task Name">
+<input id="priority" placeholder="Priority">
+<button onclick="createJob()">Create</button>
+<ul id="jobs"></ul>
+
+<script>
+function createJob(){
+ fetch("http://localhost:5000/jobs",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({taskName:task.value,payload:{},priority:priority.value})
+ }).then(loadJobs);
+}
+
+function loadJobs(){
+ fetch("http://localhost:5000/jobs")
+ .then(r=>r.json())
+ .then(d=>{
+  jobs.innerHTML="";
+  d.forEach(j=>{
+   jobs.innerHTML+=`<li>${j.taskName} - ${j.status}
+   <button onclick="runJob(${j.id})">Run</button></li>`;
+  })
+ })
+}
+
+function runJob(id){
+ fetch("http://localhost:5000/run-job/"+id,{method:"POST"}).then(loadJobs)
+}
+loadJobs();
+</script>
+</body>
+</html>
